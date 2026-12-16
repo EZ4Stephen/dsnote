@@ -5,7 +5,10 @@ set(libstt_arm64_checksum "5c8ce5e4bb2d8fa55f5a6ac58103d9aee6a080369bc99cd5910d2
 set(libstt_arm32_url "https://github.com/mkiol/dsnote/releases/download/v3.1.4.1/native_client.tflite.linux.armv7.tar.xz")
 set(libstt_arm32_checksum "07ebbe9819c1eb4051ecdfa596d11b726a4ccb52479ea64e78622dd4d61526e1")
 
-if(arch_x8664)
+if(WIN32)
+    set(libstt_url "https://github.com/coqui-ai/STT/releases/download/v1.1.0/native_client.tflite.Windows.tar.xz")
+    set(libstt_checksum "e7f03866b89d4546627c8da2541d31427dacc404b184e7756dc2891d8b501144")
+elseif(arch_x8664)
     set(libstt_url ${libstt_x8664_url})
     set(libstt_checksum ${libstt_x8664_checksum})
 elseif(arch_arm32)
@@ -30,7 +33,10 @@ endif()
 message(STATUS "libstt download status: ${libstt_status_message}")
 
 file(ARCHIVE_EXTRACT INPUT ${libstt_archive} DESTINATION ${external_lib_dir} PATTERNS *.so VERBOSE)
-file(CHMOD_RECURSE ${external_lib_dir} FILE_PERMISSIONS OWNER_WRITE OWNER_READ GROUP_READ WORLD_READ)
+
+if(NOT WIN32)
+    file(CHMOD_RECURSE ${external_lib_dir} FILE_PERMISSIONS OWNER_WRITE OWNER_READ GROUP_READ WORLD_READ)
+endif()
 
 add_library(stt SHARED IMPORTED)
 set_property(TARGET stt PROPERTY IMPORTED_LOCATION ${external_lib_dir}/libstt.so)

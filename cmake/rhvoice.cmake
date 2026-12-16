@@ -1,8 +1,11 @@
 set(rhvoice_source_url "https://github.com/RHVoice/RHVoice.git")
 set(rhvoice_tag "6ea918afe58c3913fc763da18934c5dd78af1b6d")
 
-find_package(Boost)
-if(NOT ${Boost_FOUND})
+find_package(Boost CONFIG QUIET)
+if(NOT Boost_FOUND)
+    find_package(Boost MODULE QUIET) # Fallback for old Boost/CMake FindBoost setups
+endif()
+if(NOT Boost_FOUND)
    message(FATAL_ERROR "Boost not found but it is required by RHVoice")
 endif()
 
